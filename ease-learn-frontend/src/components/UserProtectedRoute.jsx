@@ -1,12 +1,17 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const UserProtectedRoute = ({ children }) => {
-  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-  const userRole = localStorage.getItem('role'); // 'user' or 'admin'
+  const { isAuthenticated, loading } = useAuth();
+  const location = useLocation();
 
-  if (!isLoggedIn || userRole !== 'user') {
-    return <Navigate to="/" replace />;
+  if (loading) {
+    return <div className="el-route-loading">Loading your session...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return children;
