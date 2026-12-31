@@ -1,168 +1,226 @@
+<div align="center">
+
+<img src="ease-learn-frontend/public/logo.png" alt="Ease-Learn Logo" width="72" />
+
 # Ease-Learn
 
-A full-stack **Computer Science & Applications** learning platform built with **React 19 + Vite 6**, **Express 5**, and **MongoDB** (Atlas or local).
+**Full-Stack Computer Science Learning Management System**
 
-## Requirements
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0b1f3a)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0066cc.svg)](LICENSE)
 
-- **Node.js** `>= 20.0.0` (required for Express 5, Vite 6, `node --test`, and `node --watch`)
-- **npm** `>= 9`
-- **MongoDB** — either a free **MongoDB Atlas** cluster or local MongoDB running on port `27017`
+</div>
 
-*(All JavaScript dependencies are managed via `package.json` and `package-lock.json` inside `backend/` and `ease-learn-frontend/`.)*
+---
 
-## Screenshots
+## Overview
 
-### Hero Landing Page
-![Ease-Learn Hero Landing Page](docs/screenshots/hero.png)
+**Ease-Learn** is a full-stack Computer Science & Applications learning platform engineered on the MERN stack. It delivers structured learning tracks, interactive lesson workspaces with inline knowledge checks, server-graded assessments, verifiable completion certificates, and a role-protected administration console.
 
-| Featured Learning Tracks | Full CS Course Catalog |
+## Key Capabilities
+
+- **Curriculum & Discovery:** 16 CS tracks across Beginner, Intermediate, Advanced, and Professional tiers with server-backed search (`Ctrl K`), category/level filtering, sorting, and pagination.
+- **Interactive Learning Workspace:** Structured lessons with code blocks and takeaways, instant-feedback inline knowledge checks, persistent completion tracking, and automatic progress calculation.
+- **Server-Graded Assessments:** 5-question graded quizzes per course with answer-key protection on failed attempts and a 60-second retake cooldown.
+- **Verifiable Credentials:** Automatic certificate issuance on course completion, printable landscape diploma view, unique credential IDs (`EL-YYYY-XXXXXXXX`), deterministic verification matrix emblem, and public lookup via `/verify/:code`.
+- **Learner & Admin Portals:** Tabbed learner profile and dashboard, credential management, course/lesson/quiz CRUD with soft-archiving (preserving issued certificates), role management, certificate revocation, and newsletter administration.
+- **Hardened Security Layer:** `httpOnly` JWT cookie authentication, `tokenVersion`-based session revocation on password change, SHA-256 hashed password reset tokens, bcrypt password hashing, Helmet headers, rate limiting, and strict URL sanitization.
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Frontend (React 19 + Vite 6)"]
+    UI["Public Site, Catalog & Verify"]
+    Player["Learner Workspace, Profile & Diplomas"]
+    AdminUI["Admin Console"]
+    API["Fetch API Client (credentials: include)"]
+    UI --> API
+    Player --> API
+    AdminUI --> API
+  end
+
+  subgraph Server["Backend API (Node.js 20+ / Express 5)"]
+    SEC["Security Middleware<br/>Helmet · CORS · Rate Limit · Cookies"]
+    AUTH["Auth & RBAC<br/>JWT Verification · tokenVersion"]
+    ROUTES["REST Routes<br/>Auth · User · Courses · Certificates · Newsletter · Admin"]
+    SEC --> AUTH --> ROUTES
+  end
+
+  subgraph DB["Database (MongoDB / Mongoose 8)"]
+    U[("Users")]
+    C[("Courses & Assessments")]
+    E[("Enrollments & Progress")]
+    CERT[("Certificates")]
+    N[("Newsletter Subscribers")]
+  end
+
+  API -- "HTTPS / JSON" --> SEC
+  ROUTES --> U
+  ROUTES --> C
+  ROUTES --> E
+  ROUTES --> CERT
+  ROUTES --> N
+```
+
+## Application Preview
+
+### Landing Page
+![Landing Page](docs/screenshots/hero.png)
+
+| Featured Learning Tracks | Course Catalog |
 | :---: | :---: |
-| ![Featured Learning Tracks](docs/screenshots/tracks.png) | ![All CS Courses Catalog](docs/screenshots/catalog.png) |
+| ![Featured Learning Tracks](docs/screenshots/tracks.png) | ![Course Catalog](docs/screenshots/catalog.png) |
 
-| Split-Screen Auth & Owl Mascot | Interactive Course Player |
+| Learner Authentication | Interactive Lesson Player |
 | :---: | :---: |
-| ![Ease-Learn Auth Page](docs/screenshots/auth.png) | ![Interactive Course Player](docs/screenshots/player.png) |
+| ![Learner Authentication](docs/screenshots/auth.png) | ![Interactive Lesson Player](docs/screenshots/player.png) |
 
-| 5-Question Graded Quiz | Tabbed Learner Profile |
+| Graded Course Assessment | Learner Profile |
 | :---: | :---: |
-| ![5-Question Graded Quiz](docs/screenshots/quiz.png) | ![Executive Learner Profile](docs/screenshots/profile.png) |
+| ![Graded Course Assessment](docs/screenshots/quiz.png) | ![Learner Profile](docs/screenshots/profile.png) |
 
-| Certificates Gallery | Executive Diploma Certificate |
+| Credentials Gallery | Verifiable Diploma Certificate |
 | :---: | :---: |
-| ![Certificates Gallery](docs/screenshots/certificates-gallery.png) | ![Diploma Certificate](docs/screenshots/certificate-diploma.png) |
-
-## Features
-
-- **Public Marketing Site:** Hero landing page with custom Ease-Learn logo and brain mascot, interactive workspace preview, live CS tracks, Why Ease-Learn bento grid, How It Works timeline, newsletter signup, and 2025 footer.
-- **Live Navigation & Search:** Shared glass navbar with Tracks mega-menu, `Ctrl K` live course search, scroll progress indicator, and responsive mobile drawer.
-- **Hardened Auth & Account Recovery:** bcrypt password hashing, `httpOnly` JWT cookie auth (plus Bearer compatibility), `tokenVersion` session revocation on password change, forgot/reset password flow (30-min SHA-256 hashed tokens), role-verified Admin Portal login, Helmet security headers, and rate limiting.
-- **16 CS Courses (Beginner → Professional):** Search, filter by category & difficulty level, sort, inspect detailed syllabi, and enroll free.
-- **Interactive Course Player, Knowledge Checks & 5-Question Quizzes (`/learn/:courseId`):** 80 detailed lessons with headings, lists, dark-navy code blocks, inline code, takeaways, **1 instant-feedback inline Knowledge Check per lesson**, and **5 server-graded quiz questions per course** (with answer-key protection & 60s retake cooldown on failed attempts).
-- **Executive Certificates & Public Verification:** Diploma-grade gold/navy certificates with double borders, corner ornaments, watermark, academic seal, deterministic verification matrix emblem, landscape print-to-PDF CSS, one-click `Copy ID` / `Copy Verification URL`, gallery (`/certificates`), and public verification (`/verify/:code`).
-- **Tabbed Learner Profile & Dashboard (`/profile`, `/dashboard`):** KPIs, recent completions, credential archive, bio counter, password strength meter, and optional recipient name sync on existing certificates.
-- **Full Admin Console (`/admin`):** Live KPI overview, Course/Lesson/Knowledge-Check/Quiz CRUD with partial updates, soft-archive/restore (preserving issued certificates), Users & role toggles, Certificate verification/revocation, and Newsletter subscribers management.
+| ![Credentials Gallery](docs/screenshots/certificates-gallery.png) | ![Verifiable Diploma Certificate](docs/screenshots/certificate-diploma.png) |
 
 ## Tech Stack
 
-- **Frontend:** React 19, React Router 7, Vite 6, Vitest 3, Testing Library, scoped CSS design system
-- **Backend:** Node.js 20+, Express 5, Mongoose 8, bcryptjs, jsonwebtoken, cookie-parser, helmet, express-rate-limit, cors, dotenv, `node:test`
-- **Database:** MongoDB Atlas (or local MongoDB)
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, React Router 7, Vite 6, Scoped CSS |
+| Backend | Node.js 20+, Express 5, Mongoose 8, JWT, bcryptjs, Helmet, `express-rate-limit`, `cookie-parser`, CORS |
+| Database | MongoDB (Atlas or local instance) |
+| Testing | Vitest 3, React Testing Library, `jsdom`, Node.js built-in test runner (`node --test`) |
 
 ## Project Structure
 
 ```text
 Ease-Learn/
 ├── backend/
-│   ├── middleware/       # JWT cookie/bearer auth, RBAC, error handling
-│   ├── models/           # User, Course, Enrollment, Certificate, NewsletterSubscriber
-│   ├── routes/           # auth, user, courses, certificates, newsletter, admin
-│   ├── seedData/         # 16 CS courses + 80 lessons + 80 checks + 80 quiz Qs
-│   ├── tests/            # Backend unit tests (node --test)
-│   ├── utils/            # Validators, URL sanitizer, pagination, progress calc
-│   ├── seed.js           # Idempotent seeder preserving lesson & quiz _id values
-│   ├── server.js         # Hardened Express API entry point
-│   └── .env.example      # Backend environment template
+│   ├── middleware/       # Authentication, RBAC, and centralized error handling
+│   ├── models/           # Mongoose schemas (User, Course, Enrollment, Certificate, NewsletterSubscriber)
+│   ├── routes/           # REST API route handlers
+│   ├── seedData/         # Structured CS curriculum and assessment banks
+│   ├── tests/            # Backend unit tests
+│   ├── utils/            # Validation, URL sanitization, pagination, and progress helpers
+│   ├── seed.js           # Idempotent database seeder preserving embedded IDs
+│   ├── server.js         # API server bootstrap and middleware pipeline
+│   └── .env.example
 ├── ease-learn-frontend/
-│   ├── public/           # logo.png, manifest.json, robots.txt
+│   ├── public/           # Static assets, web manifest, and robots.txt
 │   ├── src/
-│   │   ├── admin/        # Admin layout, course/lesson/check/quiz form & pages
-│   │   ├── api/          # Fetch client (cookie credentials, 401 session event)
-│   │   ├── assets/       # Logo and transparent mascot PNGs
+│   │   ├── admin/        # Admin layout, course/assessment builder, and management views
+│   │   ├── api/          # HTTP client with cookie auth and 401 session handling
+│   │   ├── assets/       # Brand mark and visual assets
 │   │   ├── components/   # Navbar, Footer, DiplomaCard, ErrorBoundary, CourseIcon
-│   │   ├── context/      # AuthContext (cookie session + global 401 listener)
-│   │   └── pages/        # Landing, Auth, ForgotPassword, Dashboard, Courses, Player, Profile, Certificates, Verify, 404
-│   ├── index.html        # Vite root HTML
-│   ├── vite.config.js    # Vite dev proxy + Vitest jsdom config
-│   └── .env.example      # Frontend environment template
-├── docs/
-│   └── screenshots/      # Portfolio README screenshots
-├── .gitignore
+│   │   ├── context/      # Authentication state provider
+│   │   └── pages/        # Public, learner, assessment, profile, and credential pages
+│   ├── index.html
+│   ├── vite.config.js
+│   └── .env.example
+├── docs/screenshots/     # Application preview assets
 ├── LICENSE
 └── README.md
 ```
 
-## Local Setup
+## Getting Started
 
-### 1. Backend
+### Prerequisites
+
+- **Node.js** `>= 20.0.0`
+- **npm** `>= 9.0.0`
+- **MongoDB** (Atlas cluster or local MongoDB instance)
+
+### 1. Backend Setup
+
 ```powershell
 cd backend
 npm install
 Copy-Item .env.example .env
-# Edit backend/.env with your MongoDB URI and a strong JWT_SECRET (>= 32 chars)
-npm run seed   # Syncs 16 CS courses (80 lessons, 80 checks, 80 quiz Qs) with stable IDs
-npm start      # Connects to MongoDB first, then listens on http://localhost:5000
 ```
 
-Generate a strong `JWT_SECRET`:
+Generate a cryptographically strong signing secret for `JWT_SECRET`:
+
 ```powershell
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-### 2. Frontend
+Configure `backend/.env`, seed the database, and start the API server:
+
+```powershell
+npm run seed
+npm start
+```
+
+### 2. Frontend Setup
+
 ```powershell
 cd ease-learn-frontend
 npm install
-npm run dev    # Runs http://localhost:3000 (proxies /api to http://localhost:5000)
+npm run dev
 ```
 
-## Environment Variables
+The Vite development server runs on `http://localhost:3000` and proxies `/api` requests to `http://localhost:5000`.
+
+## Configuration
 
 ### Backend (`backend/.env`)
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `PORT` | No | `5000` | HTTP port for the Express API |
-| `NODE_ENV` | No | `development` | Set to `production` when deployed (enables `Secure` + `SameSite=None` cookies and `trust proxy`) |
-| `MONGO_URI` | Yes | `mongodb://127.0.0.1:27017/ease-learn` | MongoDB Atlas or local connection URI (`MONGODB_URI` is also accepted) |
-| `DB_NAME` | No | `ease-learn` | Target MongoDB database name |
-| `JWT_SECRET` | Yes | — | Signing secret, **minimum 32 characters** (server exits on startup if missing/weak) |
-| `CLIENT_ORIGIN` | No | `http://localhost:3000` | Comma-separated allowed frontend origin(s) for CORS |
-| `ADMIN_NAME` | Seed only | `Ease-Learn Admin` | Display name for the seeded admin account |
-| `ADMIN_EMAIL` | Seed only | — | Email for the initial seeded admin account |
-| `ADMIN_PASSWORD` | Seed only | — | Password for the initial seeded admin account |
+| `PORT` | No | `5000` | API server listening port |
+| `NODE_ENV` | No | `development` | Runtime mode (`production` enables `Secure` / `SameSite=None` cookies and `trust proxy`) |
+| `MONGO_URI` | Yes | `mongodb://127.0.0.1:27017/ease-learn` | MongoDB connection string (`MONGODB_URI` also supported) |
+| `DB_NAME` | No | `ease-learn` | Target database name |
+| `JWT_SECRET` | Yes | — | Token signing key (minimum 32 characters; enforced on startup) |
+| `CLIENT_ORIGIN` | No | `http://localhost:3000` | Comma-separated allowed CORS origins |
+| `ADMIN_NAME` | Seed only | `Ease-Learn Admin` | Initial administrator display name |
+| `ADMIN_EMAIL` | Seed only | — | Initial administrator email |
+| `ADMIN_PASSWORD` | Seed only | — | Initial administrator password |
 
 ### Frontend (`ease-learn-frontend/.env`)
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `VITE_API_URL` | No | `/api` | Deployed backend API URL (e.g. `https://api.example.com/api`). In local dev, Vite proxies `/api` to `http://localhost:5000`. |
+| `VITE_API_URL` | No | `/api` | Base URL for backend API requests in production builds |
 
-## Available Scripts & Tests
+## API Reference
 
-| Location | Command | Purpose |
+| Domain | Method & Endpoint | Access |
 |---|---|---|
-| `backend/` | `npm start` | Start API server (`node server.js`) |
-| `backend/` | `npm run dev` | Start API with watch reload (`node --watch server.js`) |
-| `backend/` | `npm run seed` | Idempotently sync 16 CS courses (+ optional admin) with stable IDs |
-| `backend/` | `npm test` | Run backend unit tests (`node --test`) |
-| `ease-learn-frontend/` | `npm run dev` / `start` | Start Vite dev server on port `3000` |
-| `ease-learn-frontend/` | `npm run build` | Build production bundle into `build/` |
-| `ease-learn-frontend/` | `npm run preview` | Preview production build locally on port `3000` |
-| `ease-learn-frontend/` | `npm test` | Run Vitest suite (`vitest run`) |
+| Health | `GET /api/health` | Public |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` | Public / Auth |
+| User | `GET /api/user/dashboard`, `GET /api/user/profile`, `PUT /api/user/profile`, `PUT /api/user/password` | Authenticated |
+| Courses | `GET /api/courses`, `GET /api/courses/:id`, `POST /api/courses/:id/enroll`, `GET /api/courses/:id/learn`, `POST /api/courses/:id/lessons/:lessonId/toggle`, `POST /api/courses/:id/quiz/submit` | Public / Enrolled |
+| Certificates | `GET /api/certificates`, `GET /api/certificates/:id`, `GET /api/certificates/verify/:code` | Auth / Public |
+| Newsletter | `POST /api/newsletter`, `GET /api/newsletter`, `DELETE /api/newsletter/:id` | Public / Admin |
+| Admin | `GET /api/admin/dashboard`, `GET/POST/PUT/DELETE /api/admin/courses`, `PATCH /api/admin/courses/:id/restore`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `GET/DELETE /api/admin/certificates` | Admin |
 
-## Key API Endpoints
+## Testing & Build
 
-| Group | Endpoints |
-|---|---|
-| Health | `GET /api/health` |
-| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me` |
-| User | `GET /api/user/dashboard`, `GET /api/user/profile`, `PUT /api/user/profile`, `PUT /api/user/password` |
-| Courses | `GET /api/courses` (paginated), `GET /api/courses/:id`, `POST /api/courses/:id/enroll`, `GET /api/courses/:id/learn`, `POST /api/courses/:id/lessons/:lessonId/toggle`, `POST /api/courses/:id/quiz/submit` |
-| Certificates | `GET /api/certificates`, `GET /api/certificates/:id`, `GET /api/certificates/verify/:code` |
-| Newsletter | `POST /api/newsletter`, `GET /api/newsletter` (admin, paginated), `DELETE /api/newsletter/:id` (admin) |
-| Admin | `GET /api/admin/dashboard`, `GET/POST/PUT/DELETE /api/admin/courses`, `PATCH /api/admin/courses/:id/restore`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `GET/DELETE /api/admin/certificates` |
+```powershell
+# Backend unit tests
+cd backend
+npm test
 
-## Security & Production Deployment Checklist
+# Frontend tests & production build
+cd ease-learn-frontend
+npm test
+npm run build
+```
 
-- Set `NODE_ENV=production`, a unique 48-byte hex `JWT_SECRET`, and exact HTTPS `CLIENT_ORIGIN` on the backend host.
-- Set `VITE_API_URL` on the frontend host before running `npm run build`.
-- Never commit `.env` files (already ignored by root `.gitignore`).
-- In local dev without SMTP configured, forgot-password reset URLs print to the backend server console only (never returned in HTTP responses). Wire an email provider (e.g., Resend, SendGrid, SES) before enabling self-service password resets in production.
-- Soft-archiving courses preserves issued certificates and public `/verify/:code` links.
-- Note: When ready for a major upgrade, plan a Mongoose `8 → 9` update to resolve the remaining transitive `mongodb` driver audit advisory reported in `backend/`.
+## Security Architecture
+
+- **Session Management:** Signed JWTs delivered via `httpOnly` cookies (`SameSite=Lax` in dev, `SameSite=None; Secure` in production) with `tokenVersion` invalidation on password change or reset.
+- **Credential Protection:** Passwords hashed with bcrypt; password reset tokens stored as SHA-256 hashes with 30-minute expiration.
+- **Request & Input Hardening:** Helmet security headers, strict origin allowlisting, tiered rate limiters across auth/API/newsletter endpoints, bounded quiz index validation, and `http:`/`https:`-only URL sanitization.
+- **Data Integrity:** Course deletion performs soft-archiving so issued certificates and public verification links remain valid; database seeding preserves existing embedded lesson and quiz identifiers.
+- **Fail-Fast Startup:** API validates `JWT_SECRET` strength and establishes the MongoDB connection before accepting HTTP traffic.
 
 ## License
 
-This project is licensed under the MIT License.
-
-© 2025 Ease-Learn.
+This project is licensed under the [MIT License](LICENSE).
