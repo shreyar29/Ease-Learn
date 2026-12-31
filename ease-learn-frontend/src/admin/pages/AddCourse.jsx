@@ -1,30 +1,42 @@
 import React, { useState } from 'react';
-import AdminNavbar from '../components/AdminNavbar';
-import Sidebar from '../components/Sidebar';
+import { useNavigate } from 'react-router-dom';
+import { apiRequest } from '../../api/client';
+import AdminLayout from '../components/AdminLayout';
+import CourseForm from '../components/CourseForm';
 
 const AddCourse = () => {
-  const [course, setCourse] = useState({ title: '', description: '' });
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Course Added:', course);
-    alert('Course added successfully!');
-    setCourse({ title: '', description: '' });
+  const handleCreate = async (payload) => {
+    setError('');
+    setSubmitting(true);
+    try {
+      await apiRequest('/admin/courses', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      navigate('/admin/courses');
+    } catch (err) {
+      setError(err.message || 'Unable to create course.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="admin-layout">
-      <AdminNavbar />
-      <Sidebar />
-      <div className="main-content">
-        <h2>Add New Course</h2>
-        <form onSubmit={handleSubmit}>
-          <input type="text" value={course.title} onChange={(e) => setCourse({ ...course, title: e.target.value })} placeholder="Course Title" required />
-          <textarea value={course.description} onChange={(e) => setCourse({ ...course, description: e.target.value })} placeholder="Description" required />
-          <button type="submit">Add Course</button>
-        </form>
-      </div>
-    </div>
+    <AdminLayout
+      title="Add Course"
+      subtitle="Create a new Computer Science course with structured lessons and quiz questions."
+    >
+      <CourseForm
+        onSubmit={handleCreate}
+        submitting={submitting}
+        error={error}
+        submitLabel="Create Course"
+      />
+    </AdminLayout>
   );
 };
 
